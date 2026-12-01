@@ -151,7 +151,7 @@ export default function Messagerie() {
   return fournisseur ? contenu : <section className="section" style={{ paddingTop: '2rem' }}><div className="container">{contenu}</div></section>;
 }
 
-const apercu = (texte = '', t) => (texte.startsWith('Demande de devis') ? t('Demande de devis') : texte.replace(/\s+/g, ' ').slice(0, 70));
+const apercu = (texte = '', t) => (texte.startsWith('Demande de commande') ? t('Demande de commande') : texte.startsWith('Demande de devis') ? t('Demande de devis') : texte.replace(/\s+/g, ' ').slice(0, 70));
 
 function Avatar({ nom, logo, taille = 42 }) {
   return (
@@ -312,7 +312,7 @@ function Fil({ conversation, role, onChange }) {
               <div className={`msg-bulle ${moi ? 'msg-moi' : 'msg-lui'}${debutGroupe ? ' msg-debut' : ''}${m.provisoire ? ' msg-provisoire' : ''}`}>
                 {demande ? (
                   <div>
-                    <div className="msg-devis-titre">{t('Demande de devis')}</div>
+                    <div className="msg-devis-titre">{demande.type === 'commande' ? t('Demande de commande') : t('Demande de devis')}</div>
                     {demande.champs.map(([k, v]) => <div key={k} className="msg-devis-ligne"><span>{t(k)}</span><strong>{t(v)}</strong></div>)}
                     {demande.libre && <p className="msg-texte" style={{ marginTop: '0.5rem' }}>{demande.libre}</p>}
                   </div>

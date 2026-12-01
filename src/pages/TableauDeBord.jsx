@@ -107,7 +107,7 @@ export default function TableauDeBord() {
     { fait: !!telephone, texte: 'Renseigner votre téléphone (privé)', vers: '/profil' },
     { fait: produits.length >= 1, texte: 'Ajouter votre premier produit', vers: '/produits' },
     { fait: !!profil.stock_confirme, texte: 'Confirmer que votre stock est disponible', action: true },
-    { fait: produitsPublies.length >= 1, texte: 'Avoir un produit validé par notre équipe', attente: produits.length >= 1 },
+    { fait: !!profil.badge_verifie, texte: 'Obtenir le badge « Vérifié » (documents et photos)', vers: '/profil' },
   ];
   const nbFaites = etapes.filter((e) => e.fait).length;
   const complet = nbFaites === etapes.length;
@@ -192,7 +192,7 @@ export default function TableauDeBord() {
       {!complet && (
         <div className="esp-carte" style={{ marginTop: '1rem' }}>
           <h2 className="esp-carte-titre">
-            <span>Publiez votre profil : {nbFaites} étape{nbFaites > 1 ? 's' : ''} sur {etapes.length}</span>
+            <span>Complétez votre profil : {nbFaites} étape{nbFaites > 1 ? 's' : ''} sur {etapes.length}</span>
             <span className={`esp-puce ${statut.classe}`}>{statut.texte}</span>
           </h2>
           <div className="esp-progression"><div style={{ width: `${(nbFaites / etapes.length) * 100}%` }} /></div>
@@ -208,12 +208,11 @@ export default function TableauDeBord() {
                   </label>
                 )}
                 {!e.fait && e.vers && <Link to={e.vers} style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--loo-rouge)' }}>Compléter</Link>}
-                {!e.fait && e.attente && <span style={{ fontSize: '0.8rem', opacity: 0.65 }}>Notre équipe examine vos produits</span>}
               </div>
             ))}
           </div>
           <p style={{ fontSize: '0.82rem', opacity: 0.65, margin: '0.8rem 0 0' }}>
-            Un profil sans stock confirmé n'est jamais publié. Les documents (RCCM, pièce d'identité…) sont facultatifs mais accélèrent la vérification et le badge « Vérifié ».
+            Votre profil et vos produits sont publiés dès l'enregistrement ; notre équipe les contrôle ensuite. Seul le badge « Vérifié » demande un contrôle préalable : il exige les documents requis (RCCM, pièce d'identité, attestation de résidence) et des photos de votre stock ou de votre local.
           </p>
         </div>
       )}

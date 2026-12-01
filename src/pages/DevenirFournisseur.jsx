@@ -6,7 +6,7 @@ import { BadgeCheck, BarChart3, ClipboardCheck, MessageCircle, PackagePlus, Shie
 const ETAPES = [
   { icone: UserPlus, titre: 'Créez votre profil', texte: "Entreprise, catégorie, ville, contact. Quelques minutes suffisent." },
   { icone: PackagePlus, titre: 'Ajoutez vos produits', texte: 'Photos, prix de gros, quantité minimale, stock. Les acheteurs cherchent un produit, pas un nom d\'entreprise.' },
-  { icone: ClipboardCheck, titre: 'Notre équipe vérifie', texte: 'Nous contrôlons votre profil et chaque produit avant publication. Vous suivez le statut depuis votre tableau de bord.' },
+  { icone: ClipboardCheck, titre: 'Vous êtes en ligne tout de suite', texte: "Votre profil et vos produits sont publiés dès l'enregistrement. Notre équipe les contrôle ensuite et peut retirer un produit qui ne respecte pas les règles : le motif s'affiche dans votre tableau de bord." },
   { icone: MessageCircle, titre: 'Recevez des demandes', texte: 'Les vendeurs vous écrivent depuis la plateforme. Vous répondez dans la messagerie.' },
 ];
 
@@ -20,7 +20,7 @@ const VERIFICATION = [
   'Un stock réellement disponible',
   'Des photos réelles de votre entreprise et de vos produits',
   'Un contact joignable',
-  "Facultatif, mais ça accélère la vérification : RCCM, pièce d'identité du responsable, attestation de résidence",
+  "Les documents requis : RCCM, pièce d'identité du responsable, attestation de résidence",
 ];
 
 const QUESTIONS = [
@@ -29,12 +29,12 @@ const QUESTIONS = [
     r: "Les grossistes et fabricants locaux, ainsi que les grossistes étrangers installés en Côte d'Ivoire, qui ont du stock et vendent en quantité.",
   },
   {
-    q: 'Combien de temps prend la vérification ?',
-    r: "Notre équipe examine chaque dossier. Votre tableau de bord indique à tout moment où en est votre profil et chacun de vos produits, avec le motif en cas de rejet.",
+    q: 'Quand mon profil et mes produits sont-ils en ligne ?',
+    r: "Tout de suite : ils sont publiés dès l'enregistrement, puis notre équipe les contrôle. Seul le badge « Vérifié » demande un contrôle préalable de vos documents et de vos photos. Un produit sans photo reste masqué tant que vous n'en avez pas ajouté une.",
   },
   {
     q: 'Puis-je modifier mes produits après publication ?',
-    r: "Oui. Prix, stock et quantité minimale se modifient immédiatement. Si vous changez le nom, la description ou la catégorie d'un produit, il repasse brièvement en vérification.",
+    r: "Oui, tout se modifie immédiatement et reste en ligne. Notre équipe contrôle ensuite les produits publiés et peut retirer celui qui ne respecte pas les règles, avec un motif visible dans votre tableau de bord.",
   },
   {
     q: 'Les acheteurs voient-ils mon numéro de téléphone ?',
@@ -111,9 +111,9 @@ export default function DevenirFournisseur() {
 
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="container" style={{ maxWidth: '760px' }}>
-          <h2 className="section-titre">Ce que nous vérifions</h2>
+          <h2 className="section-titre">Le badge « Vérifié »</h2>
           <p style={{ opacity: 0.8, lineHeight: 1.6 }}>
-            Le badge « Vérifié » doit rester une vraie garantie pour les acheteurs. Un profil sans stock confirmé n'est jamais publié.
+            Vous êtes publié tout de suite, puis notre équipe contrôle. Le badge « Vérifié », lui, doit rester une vraie garantie pour les acheteurs : il n'est accordé qu'après contrôle de ces éléments, et il ne s'achète pas.
           </p>
           <ul style={{ lineHeight: 1.9, paddingLeft: '1.2rem' }}>
             {VERIFICATION.map((v) => <li key={v}>{v}</li>)}

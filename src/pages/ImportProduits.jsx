@@ -87,7 +87,7 @@ export default function ImportProduits() {
           <li>Téléchargez le modèle et remplissez-le dans Excel (une ligne par produit, {MAX_LIGNES} maximum).</li>
           <li>Enregistrez-le en CSV : <em>Fichier &gt; Enregistrer sous &gt; CSV (séparateur : point-virgule)</em>.</li>
           <li>Choisissez le fichier ici : vous voyez ce qui sera importé avant de valider.</li>
-          <li>Ajoutez ensuite une photo à chaque produit. Notre équipe vérifie les produits avant publication.</li>
+          <li>Ajoutez ensuite une photo à chaque produit : un produit sans photo reste masqué tant qu'il n'en a pas. Vos produits sont publiés dès l'import, notre équipe les contrôle ensuite.</li>
         </ol>
         <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', marginTop: '1rem' }}>
           <button type="button" className="btn btn-outline" onClick={telechargerModele}><Download size={16} /> Télécharger le modèle</button>

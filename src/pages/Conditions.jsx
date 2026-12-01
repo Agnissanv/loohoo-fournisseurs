@@ -18,8 +18,9 @@ export default function Conditions() {
       </p>
       <h2>3. Vérification</h2>
       <p>
-        Un profil n'est publié qu'après vérification par l'équipe LOOHOO (contact confirmé, photos réelles,
-        stock déclaré). Cette vérification ne constitue pas une garantie absolue et n'engage pas la
+        Le profil et les produits d'un fournisseur sont publiés dès leur enregistrement. L'équipe LOOHOO les
+        contrôle ensuite (contact confirmé, photos réelles, stock déclaré) et peut retirer un contenu non conforme.
+        Le badge « Vérifié » n'est accordé qu'après contrôle des documents et des photos. Cette vérification ne constitue pas une garantie absolue et n'engage pas la
         responsabilité de LOOHOO sur les transactions qui suivent.
       </p>
       <h2>4. Mise en relation</h2>

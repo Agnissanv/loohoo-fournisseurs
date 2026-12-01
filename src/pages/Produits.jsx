@@ -123,7 +123,9 @@ export default function Produits() {
                       </div>
                       <div style={{ marginTop: '0.3rem', display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center' }}>
                         <span className={`esp-puce ${st.classe}`}>{st.texte}</span>
-                        {!p.actif && <span className="esp-puce esp-puce-neutre">Désactivé</span>}
+                        {p.masque_sans_photo
+                          ? <span className="esp-puce esp-puce-orange" title="Un produit sans photo n'est pas visible par les acheteurs : il réapparaît dès que vous ajoutez une photo">Masqué : ajoutez une photo</span>
+                          : !p.actif && <span className="esp-puce esp-puce-neutre">Désactivé</span>}
                         {p.drapeau_coordonnees && <span className="esp-puce esp-puce-orange" title="Retirez les numéros, e-mails et liens du nom, de la description ou des mots-clés">Coordonnées détectées</span>}
                         {p.statut === 'rejete' && p.motif_rejet && <span style={{ fontSize: '0.8rem', opacity: 0.8 }}>Motif : {p.motif_rejet}</span>}
                       </div>
@@ -133,7 +135,9 @@ export default function Produits() {
                     <Link to={`/produit/${p.id}?apercu=1`} target="_blank" rel="noreferrer" className="btn btn-outline" style={{ padding: '0.4em 0.8em' }} aria-label={`Voir « ${p.nom} » comme un acheteur`} title="Voir comme un acheteur"><Eye size={15} /></Link>
                     <Link to={`/produits/${p.id}/modifier`} className="btn btn-outline" style={{ padding: '0.4em 0.8em', fontSize: '0.8rem' }} title="Modifier le produit, ses photos et sa vidéo"><Pencil size={14} /> Modifier</Link>
                     {p.statut === 'publie' && p.actif && <Link to={`/promotions?produit=${p.id}`} className="btn btn-outline" style={{ padding: '0.4em 0.8em', fontSize: '0.8rem' }}>Promouvoir</Link>}
-                    <button type="button" className="btn btn-outline" style={{ padding: '0.4em 0.8em', fontSize: '0.8rem' }} onClick={() => basculerActif(p)}>{p.actif ? 'Désactiver' : 'Activer'}</button>
+                    {p.masque_sans_photo
+                      ? <Link to={`/produits/${p.id}/modifier`} className="btn btn-primary" style={{ padding: '0.4em 0.8em', fontSize: '0.8rem' }}>Ajouter une photo</Link>
+                      : <button type="button" className="btn btn-outline" style={{ padding: '0.4em 0.8em', fontSize: '0.8rem' }} onClick={() => basculerActif(p)}>{p.actif ? 'Désactiver' : 'Activer'}</button>}
                     <button type="button" className="btn btn-outline" style={{ padding: '0.4em 0.8em' }} onClick={() => supprimer(p)} aria-label="Supprimer" title="Supprimer le produit"><Trash2 size={15} /></button>
                   </div>
                 </div>

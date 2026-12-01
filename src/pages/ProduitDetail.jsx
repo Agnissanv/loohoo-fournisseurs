@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { BadgeCheck, Check, ChevronRight, Copy, Factory, FileCheck2, Flag, MapPin, MessageCircle, Package, ShieldCheck, Star, Tag } from 'lucide-react';
+import { BadgeCheck, Check, ChevronRight, Copy, Factory, FileCheck2, Flag, MapPin, MessageCircle, Package, ShieldCheck, ShoppingCart, Star, Tag } from 'lucide-react';
 import {
   recupererProduitPublic, recupererAutresProduitsFournisseur, rechercherCatalogue, recupererCertificats, recupererResumeAvis,
   recupererPromotionsEnCours,
@@ -13,7 +13,7 @@ import BoutonFavoriProduit from '../components/BoutonFavoriProduit.jsx';
 import RangeeProduits from '../components/RangeeProduits.jsx';
 import { PaliersProduit } from '../components/PaliersPrix.jsx';
 import { IconeWhatsApp } from '../components/IconesReseaux.jsx';
-import { estNouveau, fourchettePrix, nomUnite, prixCFA, quantite } from '../utils/prix.js';
+import { estNouveau, fourchettePrix, minimumAfficher, nomUnite, prixAPartirDe, prixCFA, quantite } from '../utils/prix.js';
 import { infosPays } from '../utils/pays.js';
 import { anciennete } from '../utils/profilFournisseur.js';
 import { initiales } from '../utils/messagerie.js';
@@ -38,7 +38,7 @@ export default function ProduitDetail() {
   const [panne, setPanne] = useState(false);
   const [essai, setEssai] = useState(0);
   const [photoActive, setPhotoActive] = useState(0);
-  const [contactOuvert, setContactOuvert] = useState(false);
+  const [contactMode, setContactMode] = useState(null); // 'commande' | 'devis' | null (fermé)
   const [signalementOuvert, setSignalementOuvert] = useState(false);
   const [memeFournisseur, setMemeFournisseur] = useState([]);
   const [similaires, setSimilaires] = useState([]);
@@ -152,7 +152,7 @@ export default function ProduitDetail() {
     p.usage && [t('Usage'), p.usage],
     origine && [t('Origine'), origine],
     delai && [t('Délai de préparation'), delai],
-    [t('Minimum de commande'), quantite(p.moq || 1, p.unite)],
+    minimumAfficher(p) && [t('Minimum de commande'), quantite(p.moq || 1, p.unite)],
     p.prix_unitaire_fcfa != null && [t("Prix à l'unité"), prixCFA(p.prix_unitaire_fcfa)],
     p.sur_commande ? [t('Disponibilité'), t('Sur commande')] : p.stock_disponible != null && [t('Stock disponible'), quantite(p.stock_disponible, p.unite)],
     conditionnement && [t('Conditionnement'), conditionnement],
@@ -171,7 +171,9 @@ export default function ProduitDetail() {
   const messageWhatsApp = [
     t('Regarde ce produit sur LOOHOO :'),
     `*${p.nom}*`,
-    t('{prix} par {unite}, minimum {q}', { prix: fourchettePrix(p), unite: nomUnite(unite), q: quantite(p.moq || 1, p.unite) }),
+    minimumAfficher(p)
+      ? t('{prix} par {unite}, minimum {q}', { prix: fourchettePrix(p), unite: nomUnite(unite), q: quantite(p.moq || 1, p.unite) })
+      : t('{prix} par {unite}', { prix: fourchettePrix(p), unite: nomUnite(unite) }),
     t('Vendu par {nom}{verifie}', { nom: g.nom, verifie: g.badge_verifie ? ` (${t('fournisseur vérifié')})` : '' }),
     lien,
   ].join('\n');
@@ -249,22 +251,32 @@ export default function ProduitDetail() {
             <div className="fp-prix">
               <strong>{fourchettePrix(p)}</strong> <span>/ {nomUnite(unite)}</span>
             </div>
-            <p className="fp-minimum">{t('Minimum de commande : {q}', { q: quantite(p.moq || 1, p.unite) })}</p>
+            {minimumAfficher(p) && <p className="fp-minimum">{t('Minimum de commande : {q}', { q: quantite(p.moq || 1, p.unite) })}</p>}
 
-            <PaliersProduit moq={p.moq} prix={p.prix_gros_fcfa} paliers={p.paliers} unite={p.unite} />
+            {/* Véhicules et machines : pas de calcul de total par quantité, le prix est un point de départ à discuter */}
+            {prixAPartirDe(p)
+              ? <p className="fp-ferme">{t("Prix de départ : le prix final dépend du modèle, de l'état et des options. Demandez un devis au fournisseur.")}</p>
+              : (
+                <>
+                  <PaliersProduit moq={p.moq} prix={p.prix_gros_fcfa} paliers={p.paliers} unite={p.unite} />
 
-            <p className="fp-ferme">{t('Prix fermes selon la quantité. Seuls la livraison et les demandes particulières (emballage, personnalisation) se discutent avec le fournisseur.')}</p>
+                  <p className="fp-ferme">{t('Prix fermes selon la quantité. Seuls la livraison et les demandes particulières (emballage, personnalisation) se discutent avec le fournisseur.')}</p>
+                </>
+              )}
             {verifieLe && (
               <p className="fp-verifie-le"><Check size={14} aria-hidden="true" /> {t('Prix et stock vérifiés le {date}', { date: dateFr(verifieLe) })}</p>
             )}
 
             <div className="fp-actions">
-              <button type="button" className="btn btn-primary fp-devis" onClick={() => setContactOuvert(true)}>
-                <MessageCircle size={17} aria-hidden="true" /> {t('Demander un devis')}
+              <button type="button" className="btn btn-primary fp-devis" onClick={() => setContactMode('commande')}>
+                <ShoppingCart size={17} aria-hidden="true" /> {t('Commander')}
               </button>
               <div className="fp-actions-secondaires">
-                <a className="btn btn-outline fp-whatsapp" href={`https://wa.me/?text=${encodeURIComponent(messageWhatsApp)}`} target="_blank" rel="noreferrer">
-                  <IconeWhatsApp size={17} /> {t('Partager sur WhatsApp')}
+                <button type="button" className="btn btn-outline fp-devis-secondaire" onClick={() => setContactMode('devis')}>
+                  <MessageCircle size={16} aria-hidden="true" /> {t('Demander un devis')}
+                </button>
+                <a className="btn btn-outline fp-whatsapp" href={`https://wa.me/?text=${encodeURIComponent(messageWhatsApp)}`} target="_blank" rel="noreferrer" aria-label={t('Partager sur WhatsApp')} title={t('Partager sur WhatsApp')}>
+                  <IconeWhatsApp size={18} />
                 </a>
                 <BoutonFavoriProduit produitId={p.id} />
                 <button type="button" className="btn btn-outline fp-copier" onClick={copierLien} aria-label={t('Copier le lien')} title={t('Copier le lien')}>
@@ -343,7 +355,7 @@ export default function ProduitDetail() {
           <IndicateursConfiance grossisteId={g.id} verifie={false} compact />
           <div className="fp-fournisseur-actions">
             <Link to={lienProfil} className="btn btn-outline">{t('Voir le profil et le catalogue')}</Link>
-            <button type="button" className="btn btn-primary" onClick={() => setContactOuvert(true)}><MessageCircle size={16} aria-hidden="true" /> {t('Demander un devis')}</button>
+            <button type="button" className="btn btn-primary" onClick={() => setContactMode('devis')}><MessageCircle size={16} aria-hidden="true" /> {t('Demander un devis')}</button>
           </div>
         </section>
 
@@ -371,13 +383,13 @@ export default function ProduitDetail() {
       <div className="fiche-cta-mobile">
         <div style={{ flex: 1, minWidth: 0 }}>
           <div className="fp-cta-prix">{fourchettePrix(p)}</div>
-          <div style={{ fontSize: '0.74rem', opacity: 0.65 }}>{t('Minimum : {q}', { q: quantite(p.moq || 1, p.unite) })}</div>
+          {minimumAfficher(p) && <div style={{ fontSize: '0.74rem', opacity: 0.65 }}>{t('Minimum : {q}', { q: quantite(p.moq || 1, p.unite) })}</div>}
         </div>
-        <button type="button" className="btn btn-primary" onClick={() => setContactOuvert(true)}><MessageCircle size={16} aria-hidden="true" /> {t('Demander un devis')}</button>
+        <button type="button" className="btn btn-primary" onClick={() => setContactMode('commande')}><ShoppingCart size={16} aria-hidden="true" /> {t('Commander')}</button>
       </div>
 
-      {contactOuvert && (
-        <ModaleContact grossiste={g} produit={{ id: p.id, nom: p.nom, unite: p.unite, moq: p.moq }} onClose={() => setContactOuvert(false)} />
+      {contactMode && (
+        <ModaleContact grossiste={g} mode={contactMode} produit={{ id: p.id, nom: p.nom, unite: p.unite, moq: p.moq }} onClose={() => setContactMode(null)} />
       )}
       {signalementOuvert && <ModaleSignalement produit={p} onClose={() => setSignalementOuvert(false)} />}
     </section>

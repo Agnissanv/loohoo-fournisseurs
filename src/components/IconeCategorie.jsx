@@ -1,26 +1,30 @@
 import React from 'react';
 import {
-  Baby, Car, Dumbbell, Footprints, Gem, Hammer, HeartPulse, House, Laptop, Package, Refrigerator, Shirt,
-  Smartphone, Sparkles, Sprout, Tag, Utensils, Wheat,
+  Baby, Car, Cog, Dumbbell, Footprints, Gem, Hammer, HeartPulse, House, Laptop, Leaf, Lightbulb, Package, Refrigerator, Scissors,
+  Shirt, Smartphone, Sparkles, Sprout, Tag, Utensils, Wheat,
 } from 'lucide-react';
 
 const ICONES = {
-  'Textile et pagnes': Shirt,
-  'Mode et accessoires': Gem,
-  'Chaussures et maroquinerie': Footprints,
+  'Gadgets et nouveautés': Lightbulb,
+  'Téléphonie et accessoires': Smartphone,
+  'Électronique et informatique': Laptop,
+  'Électroménager': Refrigerator,
+  'Maison et cuisine': House,
   'Beauté et cosmétiques': Sparkles,
   'Santé et bien-être': HeartPulse,
-  'Alimentation et boissons': Utensils,
-  'Agriculture et agro-transformation': Wheat,
-  'Électroménager': Refrigerator,
-  'Électronique et téléphonie': Smartphone,
-  'Informatique et bureau': Laptop,
-  'Maison et décoration': House,
-  'Quincaillerie et bâtiment': Hammer,
-  'Emballage et papeterie': Package,
-  'Jouets et enfants': Baby,
-  'Auto et moto': Car,
+  'Médecine traditionnelle': Leaf,
+  'Mode et vêtements': Shirt,
+  'Pagnes et tissus': Scissors,
+  'Chaussures et sacs': Footprints,
+  'Bijoux, montres et accessoires': Gem,
+  'Bébé et enfants': Baby,
   'Sport et fitness': Dumbbell,
+  'Alimentation et boissons': Utensils,
+  'Agriculture et élevage': Wheat,
+  'Quincaillerie et bâtiment': Hammer,
+  'Auto, moto et véhicules': Car,
+  'Machines et équipements professionnels': Cog,
+  'Emballage, papeterie et fournitures': Package,
 };
 
 // Icône d'une catégorie (étiquette générique si la catégorie n'est pas dans la liste)

@@ -37,9 +37,11 @@ export const initiales = (nom = '') =>
 //
 //   (message libre)
 export const TITRE_DEVIS = 'Demande de devis';
+// Demande de commande (bouton « Commander ») : même forme que le devis, mais le fournisseur la confirme dans la messagerie
+export const TITRE_COMMANDE = 'Demande de commande';
 
-export function composerDemande({ produit, quantite, unite, ville, delai, message }) {
-  const lignes = [TITRE_DEVIS];
+export function composerDemande({ produit, quantite, unite, ville, delai, message, titre = TITRE_DEVIS }) {
+  const lignes = [titre];
   if (produit) lignes.push(`Produit : ${produit}`);
   if (quantite) {
     const uniteAccordee = unite && Number(quantite) > 1 && unite !== 'kg' ? `${unite}s` : unite; // 500 pièces, 1 carton, 20 kg
@@ -52,7 +54,8 @@ export function composerDemande({ produit, quantite, unite, ville, delai, messag
 }
 
 export function analyserDemande(contenu = '') {
-  if (!contenu.startsWith(TITRE_DEVIS)) return null;
+  const commande = contenu.startsWith(TITRE_COMMANDE);
+  if (!commande && !contenu.startsWith(TITRE_DEVIS)) return null;
   const champs = [];
   const libre = [];
   let fin = false;
@@ -62,7 +65,7 @@ export function analyserDemande(contenu = '') {
     if (i > 0 && i < 40) champs.push([ligne.slice(0, i), ligne.slice(i + 3)]);
     else fin = true;
   });
-  return { champs, libre: libre.join('\n').trim() };
+  return { champs, libre: libre.join('\n').trim(), type: commande ? 'commande' : 'devis' };
 }
 
 export const DELAIS_DEVIS = ['Urgent (cette semaine)', 'Sous 2 semaines', 'Sous 1 mois', 'Je compare les offres'];

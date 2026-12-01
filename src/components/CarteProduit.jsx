@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { BadgeCheck, Package, Tag } from 'lucide-react';
 import ImageOptimisee from './ImageOptimisee.jsx';
-import { estNouveau, fourchettePrix, nomUnite, quantite } from '../utils/prix.js';
+import { estNouveau, fourchettePrix, minimumAfficher, nomUnite, quantite } from '../utils/prix.js';
 import { useLangue } from '../i18n/Langue.jsx';
 
 // Carte d'un produit : photo, nom, fournisseur, fourchette de prix des paliers et minimum de commande.
@@ -27,7 +27,7 @@ export default function CarteProduit({ p, sansFournisseur = false }) {
         {fourchettePrix(p)}
         {p.unite && <span className="carte-produit-unite"> / {nomUnite(p.unite)}</span>}
       </div>
-      <span className="carte-produit-moq">{t('Minimum : {q}', { q: quantite(p.moq || 1, p.unite) })}</span>
+      {minimumAfficher(p) && <span className="carte-produit-moq">{t('Minimum : {q}', { q: quantite(p.moq || 1, p.unite) })}</span>}
     </Link>
   );
 }

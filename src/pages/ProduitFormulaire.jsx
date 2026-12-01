@@ -13,7 +13,7 @@ import {
 } from '../api/fournisseurs.js';
 import { televerserMedia, televerserVideo, supprimerVideoStockage } from '../utils/stockagePhotos.js';
 import { contientCoordonnees, promessesInterdites } from '../utils/messagerie.js';
-import { uniteAccordee } from '../utils/prix.js';
+import { CATEGORIES_A_PARTIR_DE, uniteAccordee } from '../utils/prix.js';
 import { infosPays } from '../utils/pays.js';
 
 const UNITES = ['pièce', 'carton', 'kg', 'litre', 'sac', 'rouleau', 'paquet', 'mètre', 'lot'];
@@ -491,6 +491,7 @@ export default function ProduitFormulaire() {
                 </select>
               </div>
               {manquants.prix_gros ? <p className="esp-erreur-champ" role="alert">{manquants.prix_gros}</p> : <p className="esp-aide">Le prix pour une commande en gros. 6 000 F la pièce ou 6 000 F le carton, ce n'est pas le même produit.</p>}
+              {CATEGORIES_A_PARTIR_DE.includes(champs.categorie) && <p className="esp-aide" style={{ color: '#B8650A', opacity: 1, fontWeight: 600 }}>Dans la catégorie « {champs.categorie} », votre prix s'affiche « à partir de » et la quantité minimale peut rester à 1.</p>}
             </div>
 
             <div className="esp-champ-bloc">

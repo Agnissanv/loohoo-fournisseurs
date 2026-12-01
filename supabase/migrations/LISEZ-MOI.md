@@ -177,3 +177,12 @@ Ajoute `produit.sur_commande` (faux par défaut) pour le formulaire simplifié :
 
 ## 0036 — Catégorie « Sport et fitness » (27 nov 2026, appliquée)
 Ajoutée juste avant « Autre » (qui reste la dernière), avec quatre sous-catégories : matériel de musculation, accessoires de fitness, vêtements de sport, autres articles de sport. L'équipe peut les modifier depuis l'écran Catégories de l'admin.
+
+## 0037 — Nouvelle liste de catégories du client (1er déc 2026, appliquée)
+Remplace les 17 catégories par les 21 du client (30 nov) : « Gadgets et nouveautés » en premier (catégorie de lancement), « Médecine traditionnelle » créée mais MASQUÉE (`active = false`, à ouvrir quand le client le dira : `update public.categorie set active = true where nom = 'Médecine traditionnelle';`). Produits, fournisseurs et recherches sans résultat déjà en base reclassés (ancien → nouveau : Textile et pagnes → Pagnes et tissus, Mode et accessoires → Mode et vêtements, Chaussures et maroquinerie → Chaussures et sacs, Agriculture et agro-transformation → Agriculture et élevage, Électronique et téléphonie / Informatique et bureau → Électronique et informatique, Maison et décoration → Maison et cuisine, Emballage et papeterie → Emballage, papeterie et fournitures, Jouets et enfants → Bébé et enfants, Auto et moto → Auto, moto et véhicules). La sous-catégorie « Produits locaux transformés » est écrite sans les exemples entre parenthèses.
+
+## 0038 — Un produit sans photo est masqué automatiquement (1er déc 2026, appliquée)
+Colonne `produit.masque_sans_photo` et déclencheur : un produit sans photo passe à « inactif » (retiré de la recherche et des fiches publiques), redevient visible dès qu'une photo est ajoutée, et ne peut pas être activé sans photo. Une désactivation voulue par le fournisseur n'est jamais levée automatiquement.
+
+## 0039 — Demandes de changement de formule (1er déc 2026, appliquée)
+Table `demande_formule` et fonction `demander_formule(formule, periode)` : le bouton « Choisir » enregistre une demande, l'équipe contacte le fournisseur puis active la formule avec `definir_formule_fournisseur`. Les avantages de chaque formule sont dans le paramètre `formules_abonnement` (champ `avantages`). Requête des demandes en attente dans le fichier, à transmettre à l'administration.

@@ -484,7 +484,7 @@ export async function recupererProduitPublic(id, { apercu = false } = {}) {
 export async function recupererAutresProduitsFournisseur(grossisteId, sauf) {
   const { data, error } = await supabase
     .from('produit')
-    .select('id, nom, photo_url, prix_gros_fcfa, moq, unite, paliers, date_ajout')
+    .select('id, nom, photo_url, prix_gros_fcfa, moq, unite, paliers, date_ajout, categorie')
     .eq('grossiste_id', grossisteId).eq('statut', 'publie').eq('actif', true)
     .neq('id', sauf).limit(10);
   if (error) return [];
@@ -898,4 +898,19 @@ export async function recupererPromotionsEnCours(limite = 24, grossisteId = null
 export async function recupererTendances(limite = 12) {
   const { data, error } = await supabase.rpc('tendances_semaine', { p_limite: limite });
   return error || !Array.isArray(data) ? [] : data;
+}
+
+// Demande de changement de formule (migration 0039). Pas de paiement en ligne pour l'instant : l'équipe voit la demande,
+// contacte le fournisseur, convient du paiement puis active la formule.
+export async function demanderFormule(formule, periode = 'mensuel') {
+  const { error } = await supabase.rpc('demander_formule', { p_formule: formule, p_periode: periode });
+  if (error) throw error;
+}
+
+// La demande de formule en attente du fournisseur connecté (null s'il n'y en a pas, ou tant que la migration n'est pas exécutée)
+export async function recupererMaDemandeFormule() {
+  const { data, error } = await supabase.from('demande_formule').select('formule, periode, date_demande')
+    .eq('statut', 'en_attente').order('date_demande', { ascending: false }).limit(1);
+  if (error) return null;
+  return data?.[0] || null;
 }

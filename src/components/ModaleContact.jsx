@@ -2,16 +2,19 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { MessageCircle, X } from 'lucide-react';
 import { demarrerConversation, recupererSessionVendeur } from '../api/fournisseurs.js';
-import { composerDemande, DELAIS_DEVIS, PREMIERS_MESSAGES_PRODUIT, PREMIERS_MESSAGES_FOURNISSEUR } from '../utils/messagerie.js';
+import { composerDemande, DELAIS_DEVIS, PREMIERS_MESSAGES_PRODUIT, PREMIERS_MESSAGES_FOURNISSEUR, TITRE_COMMANDE } from '../utils/messagerie.js';
 import { normaliserTelephone, telephoneComplet } from '../utils/telephone.js';
 import { FORMATS } from '../utils/pays.js';
 import { nomUnite, quantite } from '../utils/prix.js';
 import ChampTelephone from './ChampTelephone.jsx';
 import { useLangue } from '../i18n/Langue.jsx';
 
-// Demande de devis : quantité, ville de livraison et délai, pour que le fournisseur puisse répondre précisément du premier coup.
-export default function ModaleContact({ grossiste, produit, onClose }) {
+// Demande de devis ou de commande (mode) : quantité, ville de livraison et délai, pour que le fournisseur puisse répondre précisément
+// du premier coup. Une commande est une demande structurée que le fournisseur confirme dans la messagerie ; le suivi complet
+// (statuts, stock décompté) viendra avec le module Commandes.
+export default function ModaleContact({ grossiste, produit, mode = 'devis', onClose }) {
   const { t } = useLangue();
+  const commande = mode === 'commande' && !!produit;
   const { pathname } = useLocation();
   const [dejaConnecte, setDejaConnecte] = useState(null); // null = en cours de vérification
   const [champs, setChamps] = useState({
@@ -79,6 +82,7 @@ export default function ModaleContact({ grossiste, produit, onClose }) {
           ville: champs.ville.trim(),
           delai: champs.delai,
           message: champs.message,
+          ...(commande ? { titre: TITRE_COMMANDE } : {}),
         });
       const resultat = await demarrerConversation({
         grossisteId: grossiste.id, produitId: produit ? produit.id : null, message,
@@ -113,20 +117,24 @@ export default function ModaleContact({ grossiste, produit, onClose }) {
         ) : conversationId ? (
           <div style={{ textAlign: 'center', padding: '0.5rem 0' }}>
             <MessageCircle size={36} color="var(--loo-rouge)" />
-            <h2 style={{ fontSize: '1.2rem', margin: '0.8rem 0 0.5rem' }}>{t('Message envoyé')}</h2>
+            <h2 style={{ fontSize: '1.2rem', margin: '0.8rem 0 0.5rem' }}>{commande ? t('Commande envoyée') : t('Message envoyé')}</h2>
             <p style={{ opacity: 0.8, marginBottom: '1.2rem' }}>{t('{nom} vous répondra directement dans votre messagerie LOOHOO.', { nom: grossiste.nom })}</p>
             <Link to={`/conversations/${conversationId}`} className="btn btn-primary" onClick={onClose}>{t('Ouvrir la conversation')}</Link>
           </div>
         ) : (
           <form onSubmit={envoyer}>
-            <h2 id="titre-contact" style={{ fontSize: '1.2rem', marginBottom: '0.3rem' }}>{t('Demander un devis à {nom}', { nom: grossiste.nom })}</h2>
+            <h2 id="titre-contact" style={{ fontSize: '1.2rem', marginBottom: '0.3rem' }}>
+              {commande ? t('Commander {nom}', { nom: produit.nom }) : t('Demander un devis à {nom}', { nom: grossiste.nom })}
+            </h2>
             <p style={{ margin: '0 0 0.9rem', opacity: 0.75, fontSize: '0.88rem' }}>
-              {t('Plus votre demande est précise, plus la réponse sera rapide et chiffrée.')}
+              {commande
+                ? t('Indiquez la quantité et la ville de livraison. {nom} confirme votre commande dans la messagerie LOOHOO.', { nom: grossiste.nom })
+                : t('Plus votre demande est précise, plus la réponse sera rapide et chiffrée.')}
             </p>
 
             {dejaConnecte === null && <div className="loo-squelette" style={{ height: '120px' }} />}
 
-            {dejaConnecte !== null && !modeleChoisi && (
+            {dejaConnecte !== null && !modeleChoisi && !commande && (
               <div style={{ marginBottom: '1rem' }}>
                 <p style={{ margin: '0 0 0.5rem', fontWeight: 700, fontSize: '0.88rem' }}>
                   {dejaConnecte ? t("Pas d'idée ? Envoyez un message en un clic") : t("Pas d'idée ? Choisissez un message")}
@@ -168,7 +176,7 @@ export default function ModaleContact({ grossiste, produit, onClose }) {
 
                 {!modeleChoisi && <>
                 <div style={{ display: 'flex', gap: '0.6rem', ...espace }}>
-                  <input className="champ" required={!!produit} type="number" min="1" placeholder={`${t('Quantité souhaitée')}${produit?.unite ? ` (${nomUnite(produit.unite)})` : ''}`} value={champs.quantite} onChange={maj('quantite')} aria-label={t('Quantité souhaitée')} />
+                  <input className="champ" required={!!produit} type="number" min={commande && produit.moq ? produit.moq : 1} placeholder={`${t('Quantité souhaitée')}${produit?.unite ? ` (${nomUnite(produit.unite)})` : ''}`} value={champs.quantite} onChange={maj('quantite')} aria-label={t('Quantité souhaitée')} />
                   <input className="champ" required placeholder={t('Ville de livraison')} value={champs.ville} onChange={maj('ville')} aria-label={t('Ville de livraison')} />
                 </div>
                 <select className="champ" value={champs.delai} onChange={maj('delai')} style={espace} aria-label={t('Délai souhaité')}>
@@ -199,7 +207,7 @@ export default function ModaleContact({ grossiste, produit, onClose }) {
 
             {dejaConnecte !== null && (
               <button type="submit" className="btn btn-primary" disabled={envoi} style={{ width: '100%', justifyContent: 'center' }}>
-                {envoi ? t('Envoi…') : modeleChoisi ? t('Envoyer mon message') : t('Envoyer ma demande')}
+                {envoi ? t('Envoi…') : modeleChoisi ? t('Envoyer mon message') : commande ? t('Envoyer ma commande') : t('Envoyer ma demande')}
               </button>
             )}
 
