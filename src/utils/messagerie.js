@@ -33,7 +33,7 @@ export const initiales = (nom = '') =>
 //   Produit : Pagne wax
 //   Quantité souhaitée : 500 pièces
 //   Livraison à : Bouaké
-//   Délai souhaité : Sous 2 semaines
+//   Délai maximum : Demain au plus tard
 //
 //   (message libre)
 export const TITRE_DEVIS = 'Demande de devis';
@@ -48,7 +48,7 @@ export function composerDemande({ produit, quantite, unite, ville, delai, messag
     lignes.push(`Quantité souhaitée : ${quantite}${uniteAccordee ? ` ${uniteAccordee}` : ''}`);
   }
   if (ville) lignes.push(`Livraison à : ${ville}`);
-  if (delai) lignes.push(`Délai souhaité : ${delai}`);
+  if (delai) lignes.push(`Délai maximum : ${delai}`);
   const libre = (message || '').trim();
   return libre ? `${lignes.join('\n')}\n\n${libre}` : lignes.join('\n');
 }
@@ -68,7 +68,27 @@ export function analyserDemande(contenu = '') {
   return { champs, libre: libre.join('\n').trim(), type: commande ? 'commande' : 'devis' };
 }
 
-export const DELAIS_DEVIS = ['Urgent (cette semaine)', 'Sous 2 semaines', 'Sous 1 mois', 'Je compare les offres'];
+// Délai maximum souhaité par l'acheteur (demande du client du 2 déc 2026) : des délais courts et tenables, ou un jour précis.
+// Des délais de plusieurs semaines n'ont pas de sens ici : l'acheteur ne reviendrait pas.
+export const DELAIS_MAX = [['demain', 'Demain au plus tard'], ['2j', 'Dans 2 jours maximum'], ['date', 'Choisir un jour précis']];
+
+// Texte écrit dans la demande à partir du choix (et de la date si l'acheteur choisit un jour précis)
+export function texteDelaiMax(choix, date) {
+  if (choix === 'demain') return 'Demain au plus tard';
+  if (choix === '2j') return 'Dans 2 jours maximum';
+  if (choix === 'date' && date) {
+    const [a, m, j] = date.split('-').map(Number);
+    return `Au plus tard le ${new Date(a, m - 1, j).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}`;
+  }
+  return '';
+}
+
+// « 2026-12-04 » pour demain, après-demain… (heure locale), pour borner le choix d'un jour précis
+export function jourIso(decalage = 0) {
+    const d = new Date();
+    d.setDate(d.getDate() + decalage);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
 // ---- Réponses rapides (insérées dans le champ, jamais envoyées automatiquement) ----
 export const REPONSES_FOURNISSEUR = [

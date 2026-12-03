@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { MessageCircle, X } from 'lucide-react';
 import { demarrerConversation, recupererSessionVendeur } from '../api/fournisseurs.js';
-import { composerDemande, DELAIS_DEVIS, PREMIERS_MESSAGES_PRODUIT, PREMIERS_MESSAGES_FOURNISSEUR, TITRE_COMMANDE } from '../utils/messagerie.js';
+import { composerDemande, DELAIS_MAX, jourIso, texteDelaiMax, PREMIERS_MESSAGES_PRODUIT, PREMIERS_MESSAGES_FOURNISSEUR, TITRE_COMMANDE } from '../utils/messagerie.js';
 import { normaliserTelephone, telephoneComplet } from '../utils/telephone.js';
 import { FORMATS } from '../utils/pays.js';
 import { nomUnite, quantite } from '../utils/prix.js';
@@ -19,7 +19,7 @@ export default function ModaleContact({ grossiste, produit, mode = 'devis', onCl
   const [dejaConnecte, setDejaConnecte] = useState(null); // null = en cours de vérification
   const [champs, setChamps] = useState({
     nom: '', pays: 'CI', telephone: '', email: '', motDePasse: '', activite: '',
-    besoin: '', quantite: '', ville: '', delai: '', message: '',
+    besoin: '', quantite: '', ville: '', delai: '', dateDelai: '', message: '',
   });
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState('');
@@ -80,7 +80,7 @@ export default function ModaleContact({ grossiste, produit, mode = 'devis', onCl
           quantite: champs.quantite,
           unite: produit?.unite,
           ville: champs.ville.trim(),
-          delai: champs.delai,
+          delai: texteDelaiMax(champs.delai, champs.dateDelai),
           message: champs.message,
           ...(commande ? { titre: TITRE_COMMANDE } : {}),
         });
@@ -179,10 +179,13 @@ export default function ModaleContact({ grossiste, produit, mode = 'devis', onCl
                   <input className="champ" required={!!produit} type="number" min={commande && produit.moq ? produit.moq : 1} placeholder={`${t('Quantité souhaitée')}${produit?.unite ? ` (${nomUnite(produit.unite)})` : ''}`} value={champs.quantite} onChange={maj('quantite')} aria-label={t('Quantité souhaitée')} />
                   <input className="champ" required placeholder={t('Ville de livraison')} value={champs.ville} onChange={maj('ville')} aria-label={t('Ville de livraison')} />
                 </div>
-                <select className="champ" value={champs.delai} onChange={maj('delai')} style={espace} aria-label={t('Délai souhaité')}>
-                  <option value="">{t('Délai souhaité (facultatif)')}</option>
-                  {DELAIS_DEVIS.map((d) => <option key={d} value={d}>{t(d)}</option>)}
+                <select className="champ" value={champs.delai} onChange={(e) => setChamps((c) => ({ ...c, delai: e.target.value, dateDelai: '' }))} style={espace} aria-label={t('Délai maximum souhaité')}>
+                  <option value="">{t('Délai maximum souhaité (facultatif)')}</option>
+                  {DELAIS_MAX.map(([valeur, libelle]) => <option key={valeur} value={valeur}>{t(libelle)}</option>)}
                 </select>
+                {champs.delai === 'date' && (
+                  <input className="champ" required type="date" min={jourIso(1)} value={champs.dateDelai} onChange={maj('dateDelai')} style={espace} aria-label={t('Au plus tard le')} />
+                )}
                 <textarea className="champ" rows={3} placeholder={t('Précisions : couleurs, tailles, conditionnement, questions…')} value={champs.message} onChange={maj('message')} style={espace} />
                 </>}
               </>
